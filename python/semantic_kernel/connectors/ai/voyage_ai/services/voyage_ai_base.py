@@ -5,6 +5,7 @@ from typing import Any
 from semantic_kernel.connectors.ai.voyage_ai.voyage_ai_settings import VoyageAISettings
 from semantic_kernel.exceptions.service_exceptions import ServiceInitializationError
 from semantic_kernel.services.ai_service_client_base import AIServiceClientBase
+from semantic_kernel.utils.telemetry.user_agent import version_info
 
 
 class VoyageAIBase(AIServiceClientBase):
@@ -55,12 +56,12 @@ class VoyageAIBase(AIServiceClientBase):
 
     @property
     def aclient(self):
-        """Get the Voyage AI async client."""
+        """The Voyage AI async client."""
         return self._aclient
 
     @property
     def endpoint(self) -> str | None:
-        """Get the explicitly configured API base URL, None when the SDK default is used."""
+        """The explicitly configured API base URL, None when the SDK default is used."""
         return self._endpoint
 
     @staticmethod
@@ -84,11 +85,14 @@ class VoyageAIBase(AIServiceClientBase):
         # The official client sets `base_url = base_url or get_default_base_url(api_key)`: an explicit
         # endpoint wins, otherwise "al-" keys go to https://ai.mongodb.com/v1 and all others to
         # https://api.voyageai.com/v1.
-        return voyageai.AsyncClient(
+        client = voyageai.AsyncClient(
             api_key=settings.api_key.get_secret_value(),
             max_retries=settings.max_retries,
             base_url=settings.endpoint,
         )
+        # Report Semantic Kernel as a wrapper of the SDK (X-Voyage-Wrapper header).
+        client.append_client_metadata("semantic-kernel", version_info)
+        return client
 
     def service_url(self) -> str | None:
         """Get the explicitly configured service URL, None when the SDK default is used."""

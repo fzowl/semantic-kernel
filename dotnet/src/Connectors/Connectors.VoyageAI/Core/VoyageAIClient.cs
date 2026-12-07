@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.SemanticKernel.Http;
 
 namespace Microsoft.SemanticKernel.Connectors.VoyageAI.Core;
 
@@ -19,6 +20,11 @@ internal sealed class VoyageAIClient
 
     /// <summary>Base URL used for MongoDB-issued API keys (prefixed with "al-").</summary>
     internal const string MongoDBBaseUrl = "https://ai.mongodb.com/v1";
+
+    private const string ModelHeader = "X-Voyage-Model";
+    private const string WrapperHeader = "X-Voyage-Wrapper";
+
+    private static readonly string s_semanticKernelVersion = HttpHeaderConstant.Values.GetAssemblyVersion(typeof(VoyageAIClient));
 
     private readonly HttpClient _httpClient;
     private readonly string _apiKey;
@@ -80,6 +86,7 @@ internal sealed class VoyageAIClient
 
     public async Task<T> SendRequestAsync<T>(
         string path,
+        string model,
         object requestBody,
         CancellationToken cancellationToken = default)
     {
@@ -88,6 +95,11 @@ internal sealed class VoyageAIClient
         using var request = new HttpRequestMessage(HttpMethod.Post, requestUri);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", this._apiKey);
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+        request.Headers.Add(HttpHeaderConstant.Names.UserAgent, HttpHeaderConstant.Values.UserAgent);
+        request.Headers.Add(HttpHeaderConstant.Names.SemanticKernelVersion, s_semanticKernelVersion);
+        // Voyage AI headers: the model of the request body, and Semantic Kernel as the wrapper of the API.
+        request.Headers.Add(ModelHeader, model);
+        request.Headers.Add(WrapperHeader, $"semantic-kernel/{s_semanticKernelVersion}");
 
         var json = JsonSerializer.Serialize(requestBody, s_jsonOptions);
         request.Content = new StringContent(json, Encoding.UTF8, "application/json");

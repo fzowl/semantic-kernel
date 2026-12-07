@@ -92,6 +92,7 @@ public sealed class VoyageAITextRerankingService : ITextRerankingService
 
         var response = await this._client.SendRequestAsync<RerankResponse>(
             "rerank",
+            this._modelId,
             request,
             cancellationToken).ConfigureAwait(false);
 

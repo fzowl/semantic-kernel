@@ -93,6 +93,7 @@ public sealed class VoyageAIMultimodalEmbeddingGenerationService : ITextEmbeddin
 
         var response = await this._client.SendRequestAsync<MultimodalEmbeddingResponse>(
             "multimodalembeddings",
+            this._modelId,
             request,
             cancellationToken).ConfigureAwait(false);
 

@@ -135,6 +135,7 @@ public sealed class VoyageAIContextualizedEmbeddingGenerationService : ITextEmbe
 
         var response = await this._client.SendRequestAsync<ContextualizedEmbeddingResponse>(
             "contextualizedembeddings",
+            this._modelId,
             request,
             cancellationToken).ConfigureAwait(false);
 

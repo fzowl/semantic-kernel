@@ -92,6 +92,7 @@ public sealed class VoyageAITextEmbeddingGenerationService : ITextEmbeddingGener
 
         var response = await this._client.SendRequestAsync<EmbeddingResponse>(
             "embeddings",
+            this._modelId,
             request,
             cancellationToken).ConfigureAwait(false);
 
